@@ -46,6 +46,12 @@ spec:
             limits:
               memory: "1024Mi"
               cpu: "1000m"
+          readinessProbe:
+            httpGet:
+              path: /api/categories
+              port: 8080
+            initialDelaySeconds: 20
+            periodSeconds: 5
           livenessProbe:
             httpGet:
               path: /api/categories
