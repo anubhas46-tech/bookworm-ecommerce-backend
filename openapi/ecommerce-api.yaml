@@ -1,0 +1,1041 @@
+openapi: 3.0.3
+info:
+  title: E-Commerce Bookstore API
+  description: |
+    Comprehensive RESTful backend API for an E-Commerce Bookstore platform.
+    Designed according to Capstone specifications covering all 12 customer journeys:
+    - User Authentication and Address Selection
+    - Catalogue Browsing by Category & Brand
+    - Product Details with Tentative Delivery Date and Related Products
+    - Shopping Cart / Basket Management
+    - Order History and "Buy In Again"
+    - Personalized Recommendations based on Order History
+    - Payment Processing & Gift Points Redemption
+    - Order Confirmation and 48-Hour Order Cancellation Policy
+  version: 1.0.0
+servers:
+  - url: http://localhost:8080
+    description: Local Development Server
+
+paths:
+  # =========================================================================
+  # Journey 1 & 2: User Authentication & Profile
+  # =========================================================================
+  /api/auth/register:
+    post:
+      summary: Register a new user
+      tags:
+        - Authentication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '201':
+          description: User registered successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '400':
+          description: Invalid request or email already in use
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/auth/login:
+    post:
+      summary: Authenticate user & get token
+      tags:
+        - Authentication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Successfully authenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '401':
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  # =========================================================================
+  # Journey 9: Address Management
+  # =========================================================================
+  /api/users/{userId}/addresses:
+    get:
+      summary: Get delivery addresses for a user
+      tags:
+        - Address
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: List of saved addresses
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AddressDTO'
+    post:
+      summary: Add a new delivery address
+      tags:
+        - Address
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddressDTO'
+      responses:
+        '201':
+          description: Address created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AddressDTO'
+
+  # =========================================================================
+  # Journey 5 & 6: Catalogue Browsing (Categories, Brands, Search)
+  # =========================================================================
+  /api/categories:
+    get:
+      summary: Retrieve all product categories
+      tags:
+        - Catalogue
+      responses:
+        '200':
+          description: List of categories
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CategoryDTO'
+
+  /api/brands:
+    get:
+      summary: Retrieve all book brands/publishers
+      tags:
+        - Catalogue
+      responses:
+        '200':
+          description: List of brands/publishers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BrandDTO'
+
+  /api/books:
+    get:
+      summary: Browse and search books with filtering
+      tags:
+        - Catalogue
+      parameters:
+        - name: categoryId
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+        - name: brandId
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+        - name: keyword
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: minPrice
+          in: query
+          required: false
+          schema:
+            type: number
+            format: double
+        - name: maxPrice
+          in: query
+          required: false
+          schema:
+            type: number
+            format: double
+      responses:
+        '200':
+          description: Filtered book list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BookSummaryDTO'
+
+  # =========================================================================
+  # Journey 7: Product Details, Tentative Delivery Date & Related Products
+  # =========================================================================
+  /api/books/{id}:
+    get:
+      summary: Get full book details tagged with tentative delivery date
+      tags:
+        - Catalogue
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Book details with tentative delivery date
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookDetailDTO'
+        '404':
+          description: Book not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/books/{id}/related:
+    get:
+      summary: Retrieve related books for selection
+      tags:
+        - Catalogue
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Related books list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BookSummaryDTO'
+
+  # =========================================================================
+  # Journey 8: Shopping Cart / Basket
+  # =========================================================================
+  /api/cart/{userId}:
+    get:
+      summary: Get shopping cart for user
+      tags:
+        - Cart
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Current cart details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CartDTO'
+
+  /api/cart/{userId}/items:
+    post:
+      summary: Add product(s) to basket
+      tags:
+        - Cart
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddToCartRequest'
+      responses:
+        '200':
+          description: Updated cart
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CartDTO'
+
+  /api/cart/{userId}/items/{itemId}:
+    put:
+      summary: Update cart item quantity
+      tags:
+        - Cart
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateCartItemRequest'
+      responses:
+        '200':
+          description: Updated cart
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CartDTO'
+    delete:
+      summary: Remove item from cart
+      tags:
+        - Cart
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Item removed and updated cart returned
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CartDTO'
+
+  # =========================================================================
+  # Journey 10: Payments & Gift Points
+  # =========================================================================
+  /api/payments/methods:
+    get:
+      summary: Get available payment methods (Credit Card, Debit Card, NetBanking, UPI)
+      tags:
+        - Payment
+      responses:
+        '200':
+          description: List of supported payment options
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PaymentMethodDTO'
+
+  /api/gift-points/user/{userId}:
+    get:
+      summary: Get user gift point balance and cash conversion rate
+      tags:
+        - Gift Points
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Gift points balance details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GiftPointsDTO'
+
+  /api/gift-points/redeem:
+    post:
+      summary: Calculate and redeem gift points against cart total
+      tags:
+        - Gift Points
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RedeemGiftPointsRequest'
+      responses:
+        '200':
+          description: Points redemption summary with discount applied
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RedemptionSummaryDTO'
+
+  # =========================================================================
+  # Journey 3, 11 & 12: Order Management, Checkout & 48hr Cancellation
+  # =========================================================================
+  /api/orders/checkout:
+    post:
+      summary: Place order / Complete purchase with payment and address
+      tags:
+        - Orders
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CheckoutRequest'
+      responses:
+        '201':
+          description: Purchase confirmation with order details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderConfirmationDTO'
+        '400':
+          description: Checkout error (e.g. cart empty or invalid address)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/orders/history/user/{userId}:
+    get:
+      summary: Browse order history for a user
+      tags:
+        - Orders
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: User order history
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/OrderSummaryDTO'
+
+  /api/orders/{orderId}:
+    get:
+      summary: Get order details by ID
+      tags:
+        - Orders
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Order details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderDetailDTO'
+        '404':
+          description: Order not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/orders/{orderId}/buy-again:
+    post:
+      summary: Buy In Again feature - re-add items from previous order to basket
+      tags:
+        - Orders
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Items re-added to user cart
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CartDTO'
+
+  /api/orders/{orderId}/cancel:
+    post:
+      summary: Cancel order within 48 hours of purchase
+      tags:
+        - Orders
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CancelOrderRequest'
+      responses:
+        '200':
+          description: Order cancelled successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderCancellationResponse'
+        '400':
+          description: Order cannot be cancelled (e.g. past 48 hours or already shipped)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  # =========================================================================
+  # Journey 4: Recommendations
+  # =========================================================================
+  /api/recommendations/user/{userId}:
+    get:
+      summary: Get recommended books based on user order history
+      tags:
+        - Recommendations
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Recommended books tailored to user purchase habits
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BookSummaryDTO'
+
+components:
+  schemas:
+    RegisterRequest:
+      type: object
+      required:
+        - fullName
+        - email
+        - password
+      properties:
+        fullName:
+          type: string
+          example: "Alice Johnson"
+        email:
+          type: string
+          format: email
+          example: "alice@example.com"
+        password:
+          type: string
+          format: password
+          example: "SecureP@ssw0rd!"
+
+    LoginRequest:
+      type: object
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          format: email
+          example: "alice@example.com"
+        password:
+          type: string
+          format: password
+          example: "SecureP@ssw0rd!"
+
+    AuthResponse:
+      type: object
+      properties:
+        userId:
+          type: integer
+          format: int64
+        fullName:
+          type: string
+        email:
+          type: string
+        token:
+          type: string
+        giftPointsBalance:
+          type: integer
+
+    AddressDTO:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        recipientName:
+          type: string
+          example: "Alice Johnson"
+        streetAddress:
+          type: string
+          example: "123 Tech Park Ave"
+        city:
+          type: string
+          example: "New York"
+        state:
+          type: string
+          example: "NY"
+        postalCode:
+          type: string
+          example: "10001"
+        country:
+          type: string
+          example: "USA"
+        phone:
+          type: string
+          example: "+1-555-0199"
+        isDefault:
+          type: boolean
+          example: true
+
+    CategoryDTO:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+          example: "Computer Science & AI"
+        description:
+          type: string
+          example: "Books on Artificial Intelligence, Cloud Computing, and Software Engineering"
+
+    BrandDTO:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+          example: "O'Reilly Media"
+        country:
+          type: string
+          example: "USA"
+
+    BookSummaryDTO:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        title:
+          type: string
+          example: "Designing Data-Intensive Applications"
+        author:
+          type: string
+          example: "Martin Kleppmann"
+        price:
+          type: number
+          format: double
+          example: 44.99
+        coverImageUrl:
+          type: string
+          example: "/images/books/ddia.jpg"
+        categoryName:
+          type: string
+          example: "Computer Science & AI"
+        brandName:
+          type: string
+          example: "O'Reilly Media"
+        rating:
+          type: number
+          format: double
+          example: 4.9
+
+    BookDetailDTO:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        title:
+          type: string
+          example: "Designing Data-Intensive Applications"
+        author:
+          type: string
+          example: "Martin Kleppmann"
+        isbn:
+          type: string
+          example: "978-1449373320"
+        price:
+          type: number
+          format: double
+          example: 44.99
+        description:
+          type: string
+        stockQuantity:
+          type: integer
+          example: 25
+        tentativeDeliveryDate:
+          type: string
+          format: date
+          example: "2026-12-22"
+        deliveryDaysEstimate:
+          type: integer
+          example: 3
+        category:
+          $ref: '#/components/schemas/CategoryDTO'
+        brand:
+          $ref: '#/components/schemas/BrandDTO'
+        rating:
+          type: number
+          format: double
+          example: 4.9
+
+    CartItemDTO:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        bookId:
+          type: integer
+          format: int64
+        bookTitle:
+          type: string
+        bookAuthor:
+          type: string
+        unitPrice:
+          type: number
+          format: double
+        quantity:
+          type: integer
+        totalPrice:
+          type: number
+          format: double
+        tentativeDeliveryDate:
+          type: string
+          format: date
+
+    CartDTO:
+      type: object
+      properties:
+        userId:
+          type: integer
+          format: int64
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CartItemDTO'
+        totalItems:
+          type: integer
+        subtotal:
+          type: number
+          format: double
+        tax:
+          type: number
+          format: double
+        estimatedTotal:
+          type: number
+          format: double
+
+    AddToCartRequest:
+      type: object
+      required:
+        - bookId
+        - quantity
+      properties:
+        bookId:
+          type: integer
+          format: int64
+        quantity:
+          type: integer
+          example: 1
+
+    UpdateCartItemRequest:
+      type: object
+      required:
+        - quantity
+      properties:
+        quantity:
+          type: integer
+          example: 2
+
+    PaymentMethodDTO:
+      type: object
+      properties:
+        code:
+          type: string
+          example: "CREDIT_CARD"
+        displayName:
+          type: string
+          example: "Credit Card (Visa / Mastercard / Amex)"
+        enabled:
+          type: boolean
+          example: true
+
+    GiftPointsDTO:
+      type: object
+      properties:
+        userId:
+          type: integer
+          format: int64
+        availablePoints:
+          type: integer
+          example: 500
+        cashEquivalent:
+          type: number
+          format: double
+          example: 5.00
+        pointsPerDollarRate:
+          type: integer
+          example: 100
+
+    RedeemGiftPointsRequest:
+      type: object
+      required:
+        - userId
+        - pointsToRedeem
+        - orderAmount
+      properties:
+        userId:
+          type: integer
+          format: int64
+        pointsToRedeem:
+          type: integer
+          example: 200
+        orderAmount:
+          type: number
+          format: double
+          example: 44.99
+
+    RedemptionSummaryDTO:
+      type: object
+      properties:
+        pointsRedeemed:
+          type: integer
+        discountAmount:
+          type: number
+          format: double
+        remainingPoints:
+          type: integer
+        newOrderAmount:
+          type: number
+          format: double
+
+    CheckoutRequest:
+      type: object
+      required:
+        - userId
+        - deliveryAddressId
+        - paymentMethod
+      properties:
+        userId:
+          type: integer
+          format: int64
+        deliveryAddressId:
+          type: integer
+          format: int64
+        paymentMethod:
+          type: string
+          example: "CREDIT_CARD"
+        paymentCardNumber:
+          type: string
+          example: "4111222233334444"
+        pointsToRedeem:
+          type: integer
+          example: 100
+
+    OrderItemDTO:
+      type: object
+      properties:
+        bookId:
+          type: integer
+          format: int64
+        bookTitle:
+          type: string
+        quantity:
+          type: integer
+        unitPrice:
+          type: number
+          format: double
+        totalPrice:
+          type: number
+          format: double
+
+    OrderSummaryDTO:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        orderNumber:
+          type: string
+          example: "ORD-20261217-001"
+        orderDate:
+          type: string
+          format: date-time
+        totalAmount:
+          type: number
+          format: double
+        status:
+          type: string
+          example: "CONFIRMED"
+        canCancel:
+          type: boolean
+          example: true
+        totalItems:
+          type: integer
+
+    OrderDetailDTO:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        orderNumber:
+          type: string
+        orderDate:
+          type: string
+          format: date-time
+        status:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderItemDTO'
+        deliveryAddress:
+          $ref: '#/components/schemas/AddressDTO'
+        paymentMethod:
+          type: string
+        subtotal:
+          type: number
+          format: double
+        pointsDiscount:
+          type: number
+          format: double
+        totalAmount:
+          type: number
+          format: double
+        tentativeDeliveryDate:
+          type: string
+          format: date
+        canCancel:
+          type: boolean
+          description: "True if order placed less than 48 hours ago and not yet completed/shipped"
+
+    OrderConfirmationDTO:
+      type: object
+      properties:
+        orderId:
+          type: integer
+          format: int64
+        orderNumber:
+          type: string
+        confirmationMessage:
+          type: string
+          example: "Thank you for your purchase! Your order has been placed successfully."
+        totalCharged:
+          type: number
+          format: double
+        tentativeDeliveryDate:
+          type: string
+          format: date
+        cancellationWindowExpiry:
+          type: string
+          format: date-time
+          description: "Exact timestamp up to which order can be cancelled (48 hours from creation)"
+
+    CancelOrderRequest:
+      type: object
+      properties:
+        reason:
+          type: string
+          example: "Found another book / Changed mind"
+
+    OrderCancellationResponse:
+      type: object
+      properties:
+        orderId:
+          type: integer
+          format: int64
+        orderNumber:
+          type: string
+        status:
+          type: string
+          example: "CANCELLED"
+        message:
+          type: string
+          example: "Your order has been successfully cancelled within the 48-hour policy window. Refund initiated."
+        cancelledAt:
+          type: string
+          format: date-time
+
+    ErrorResponse:
+      type: object
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+        status:
+          type: integer
+          example: 400
+        error:
+          type: string
+          example: "Bad Request"
+        message:
+          type: string
+          example: "Order cannot be cancelled after 48 hours from purchase time."
+        path:
+          type: string
+          example: "/api/orders/1/cancel"

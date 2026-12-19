@@ -1,0 +1,1344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Worm | E-Bookstore Platform</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0f1012;
+            --sidebar-bg: #141619;
+            --card-bg: #1a1c21;
+            --card-hover: #22252b;
+            --border-color: #272a30;
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --accent: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --text-dim: #6b7280;
+            --tag-bg: #1e293b;
+            --tag-text: #93c5fd;
+            --radius: 8px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', -apple-system, sans-serif; }
+        body { background-color: var(--bg-dark); color: var(--text-main); min-height: 100vh; display: flex; flex-direction: column; }
+
+        /* Top Header */
+        header {
+            background: #121417;
+            border-bottom: 1px solid var(--border-color);
+            padding: 0.75rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        .brand-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: #ffffff;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .brand-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #2563eb;
+            color: white;
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+
+        .top-nav {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .top-nav a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: color 0.15s;
+            cursor: pointer;
+        }
+        .top-nav a:hover, .top-nav a.active { color: #ffffff; }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .points-badge {
+            background: rgba(16, 185, 129, 0.15);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            padding: 0.3rem 0.65rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .cart-btn {
+            background: #1e2127;
+            border: 1px solid var(--border-color);
+            color: white;
+            padding: 0.45rem 0.85rem;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 700;
+            font-size: 0.85rem;
+            position: relative;
+        }
+        .cart-badge {
+            background: #ef4444;
+            color: white;
+            font-size: 0.7rem;
+            font-weight: 800;
+            padding: 0.1rem 0.4rem;
+            border-radius: 10px;
+        }
+
+        .auth-user-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 0.4rem 0.75rem;
+            border-radius: 8px;
+            font-size: 0.825rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .auth-user-btn:hover { background: #22252c; }
+
+        .btn-logout {
+            background: transparent;
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            color: #f87171;
+            padding: 0.4rem 0.65rem;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .btn-logout:hover { background: rgba(239, 68, 68, 0.15); }
+
+        /* Main App Body */
+        .app-layout {
+            display: grid;
+            grid-template-columns: 220px 1fr;
+            flex: 1;
+            min-height: calc(100vh - 58px);
+        }
+
+        /* Left Genre Sidebar */
+        aside.genre-sidebar {
+            background: var(--sidebar-bg);
+            border-right: 1px solid var(--border-color);
+            padding: 1rem 0;
+            overflow-y: auto;
+            max-height: calc(100vh - 58px);
+            position: sticky;
+            top: 58px;
+        }
+
+        .genre-item {
+            display: block;
+            width: 100%;
+            text-align: left;
+            padding: 0.45rem 1.25rem;
+            color: var(--text-muted);
+            background: transparent;
+            border: none;
+            font-size: 0.825rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .genre-item:hover { color: #ffffff; background: #1b1e23; }
+        .genre-item.active {
+            color: #ffffff;
+            font-weight: 700;
+            background: #2563eb;
+        }
+
+        /* Main Workspace */
+        main.main-content {
+            padding: 1.5rem 2rem;
+            overflow-y: auto;
+        }
+
+        /* Top Filter / Search Bar */
+        .top-filter-bar {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1.2fr 1fr 1fr;
+            gap: 0.75rem;
+            margin-bottom: 2rem;
+            align-items: center;
+        }
+
+        .search-box {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .search-box input {
+            width: 100%;
+            background: #181a1f;
+            border: 1px solid var(--border-color);
+            color: white;
+            padding: 0.55rem 0.75rem 0.55rem 2rem;
+            border-radius: 6px;
+            font-size: 0.825rem;
+            outline: none;
+        }
+        .search-box span.icon {
+            position: absolute;
+            left: 0.65rem;
+            color: var(--text-dim);
+            font-size: 0.85rem;
+        }
+
+        .filter-select {
+            background: #181a1f;
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            padding: 0.55rem 0.65rem;
+            border-radius: 6px;
+            font-size: 0.825rem;
+            outline: none;
+            cursor: pointer;
+        }
+
+        /* Section Headings */
+        .section-header {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: #ffffff;
+            margin-bottom: 1rem;
+            letter-spacing: -0.3px;
+        }
+
+        /* Horizontal Card Grid (3 Columns) */
+        .section-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.25rem;
+            margin-bottom: 2.25rem;
+        }
+
+        .book-h-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            padding: 1rem;
+            display: grid;
+            grid-template-columns: 100px 1fr;
+            gap: 1rem;
+            transition: all 0.2s;
+        }
+        .book-h-card:hover {
+            border-color: #3b82f6;
+            background: var(--card-hover);
+            transform: translateY(-2px);
+        }
+
+        .book-mockup-cover {
+            height: 135px;
+            border-radius: 4px;
+            padding: 0.65rem 0.4rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            text-align: center;
+            color: white;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+        }
+        .mockup-title { font-size: 0.725rem; font-weight: 800; text-transform: uppercase; line-height: 1.15; }
+        .mockup-author { font-size: 0.625rem; font-weight: 600; opacity: 0.85; }
+
+        .book-info-col {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .book-h-title {
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: #ffffff;
+            line-height: 1.25;
+            margin-bottom: 0.2rem;
+        }
+        .book-h-author {
+            font-size: 0.75rem;
+            color: #60a5fa;
+            margin-bottom: 0.4rem;
+        }
+        .book-h-desc {
+            font-size: 0.725rem;
+            color: var(--text-muted);
+            line-height: 1.35;
+            margin-bottom: 0.5rem;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .book-format-tag {
+            font-size: 0.68rem;
+            color: var(--text-dim);
+            margin-bottom: 0.2rem;
+        }
+        .book-genre-tags {
+            font-size: 0.68rem;
+            color: #38bdf8;
+            margin-bottom: 0.4rem;
+        }
+
+        .book-price-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-top: 0.35rem;
+        }
+        .book-price {
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: #ffffff;
+        }
+        .delivery-eta-text {
+            font-size: 0.68rem;
+            color: #fbbf24;
+            font-weight: 600;
+        }
+
+        .card-actions-btn {
+            display: flex;
+            gap: 0.35rem;
+            margin-top: 0.5rem;
+        }
+        .btn-card-small {
+            padding: 0.25rem 0.55rem;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            cursor: pointer;
+            border: 1px solid var(--border-color);
+            background: #232730;
+            color: white;
+        }
+        .btn-card-small:hover { background: #3b82f6; border-color: #3b82f6; }
+
+        /* General Buttons */
+        .btn {
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: all 0.15s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .btn-primary { background: #2563eb; color: white; }
+        .btn-primary:hover { background: #1d4ed8; }
+        .btn-outline { background: #181a1f; border-color: var(--border-color); color: var(--text-main); }
+        .btn-outline:hover { background: #22252c; }
+        .btn-danger { background: #dc2626; color: white; }
+        .btn-success { background: #10b981; color: white; }
+
+        /* Notification Banner */
+        .alert-banner {
+            padding: 0.65rem 1rem;
+            border-radius: 6px;
+            margin-bottom: 1.25rem;
+            font-size: 0.825rem;
+            font-weight: 600;
+            display: none;
+        }
+        .alert-success { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); }
+        .alert-error { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4); }
+
+        /* Cart View (Slide 7) */
+        .cart-grid-layout {
+            display: grid;
+            grid-template-columns: 1fr 340px;
+            gap: 1.5rem;
+        }
+
+        .dark-box {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            padding: 1.25rem;
+        }
+
+        .cart-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.85rem 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .cart-row:last-child { border-bottom: none; }
+
+        /* Payment Grid (Slide 8 & 9) */
+        .checkout-grid {
+            display: grid;
+            grid-template-columns: 1fr 360px;
+            gap: 1.5rem;
+        }
+
+        .radio-card {
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 0.85rem;
+            margin-bottom: 0.65rem;
+            background: #14161a;
+            cursor: pointer;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.65rem;
+        }
+        .radio-card:hover { border-color: var(--primary); }
+
+        /* Modal Overlays */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.75);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            padding: 1rem;
+        }
+
+        .modal-dialog {
+            background: #181a1f;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            max-width: 520px;
+            width: 100%;
+            padding: 1.5rem;
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.5);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .form-group { margin-bottom: 1rem; }
+        .form-group label { display: block; font-size: 0.8rem; font-weight: 700; color: var(--text-muted); margin-bottom: 0.35rem; }
+        .form-input {
+            width: 100%;
+            background: #111215;
+            border: 1px solid var(--border-color);
+            color: white;
+            padding: 0.55rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            outline: none;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header (Slide 5 Landing Bar) -->
+    <header>
+        <div class="header-left">
+            <div class="brand-logo" onclick="switchView('catalogue')">
+                <span class="brand-icon">☵</span>
+                <span>Book Worm</span>
+            </div>
+
+            <nav class="top-nav">
+                <a onclick="switchView('catalogue')" class="active" id="nav-catalogue">Catalogue</a>
+                <a onclick="switchView('history')" id="nav-history">My Orders</a>
+                <a onclick="switchView('wishlist')" id="nav-wishlist">My Wishlist</a>
+                <a onclick="switchView('writers')" id="nav-writers">My Writers</a>
+            </nav>
+        </div>
+
+        <div class="header-right">
+            <span class="points-badge" id="pointsChip">🎁 500 Pts (₹500.00)</span>
+            <button class="cart-btn" onclick="switchView('cart')">
+                🛒 Basket <span class="cart-badge" id="cartCountBadge">0</span>
+            </button>
+            <div id="authContainer" style="display:flex; align-items:center; gap:0.5rem;">
+                <button class="auth-user-btn" onclick="openAuthModal()">
+                    <span id="userAvatar">👤</span> <span id="userNameText">Alice Johnson</span>
+                </button>
+                <button class="btn-logout" onclick="performLogout()" id="logoutBtn" title="Logout session">Logout</button>
+            </div>
+        </div>
+    </header>
+
+    <div class="app-layout">
+        <!-- Left Genre Sidebar (Slide 6 Wireframe) -->
+        <aside class="genre-sidebar" id="genreSidebar">
+            <button class="genre-item active" onclick="filterByGenre('All', this)">All</button>
+            <button class="genre-item" onclick="filterByGenre('Self-help', this)">Self-help</button>
+            <button class="genre-item" onclick="filterByGenre('Fiction', this)">Fiction</button>
+            <button class="genre-item" onclick="filterByGenre('Mystery & Thriller', this)">Mystery & Thriller</button>
+            <button class="genre-item" onclick="filterByGenre('Science Fiction', this)">Science Fiction</button>
+            <button class="genre-item" onclick="filterByGenre('Children\'s', this)">Children's</button>
+            <button class="genre-item" onclick="filterByGenre('Computer Science & AI', this)">Computer Science & AI</button>
+            <button class="genre-item" onclick="filterByGenre('Romance', this)">Romance</button>
+            <button class="genre-item" onclick="filterByGenre('Fantasy', this)">Fantasy</button>
+            <button class="genre-item" onclick="filterByGenre('Historical', this)">Historical</button>
+            <button class="genre-item" onclick="filterByGenre('Biography', this)">Biography</button>
+            <button class="genre-item" onclick="filterByGenre('Memoir', this)">Memoir</button>
+            <button class="genre-item" onclick="filterByGenre('Travel', this)">Travel</button>
+            <button class="genre-item" onclick="filterByGenre('Cooking', this)">Cooking</button>
+            <button class="genre-item" onclick="filterByGenre('Young Adult', this)">Young Adult</button>
+            <button class="genre-item" onclick="filterByGenre('Comics & Graphic Novels', this)">Comics & Graphic Novels</button>
+            <button class="genre-item" onclick="filterByGenre('Poetry', this)">Poetry</button>
+            <button class="genre-item" onclick="filterByGenre('Drama', this)">Drama</button>
+            <button class="genre-item" onclick="filterByGenre('Science', this)">Science</button>
+            <button class="genre-item" onclick="filterByGenre('Philosophy', this)">Philosophy</button>
+            <button class="genre-item" onclick="filterByGenre('Religion', this)">Religion</button>
+            <button class="genre-item" onclick="filterByGenre('Language Learning', this)">Language Learning</button>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <div id="liveAlert" class="alert-banner"></div>
+
+            <!-- ========================================================================= -->
+            <!-- VIEW: CATALOGUE (Slide 5 & 6) -->
+            <!-- ========================================================================= -->
+            <div id="view-catalogue">
+                <!-- Top Filter / Search Bar (Matching Mockup) -->
+                <div class="top-filter-bar">
+                    <div class="search-box">
+                        <span class="icon">🔍</span>
+                        <input type="text" id="searchInput" placeholder="Search you want to read here" oninput="debounce(loadAllCatalog, 200)()">
+                    </div>
+
+                    <select class="filter-select" id="langSelect" onchange="loadAllCatalog()">
+                        <option value="">Language: All</option>
+                        <option value="en">English</option>
+                        <option value="hi">Hindi</option>
+                    </select>
+
+                    <select class="filter-select" id="formatSelect" onchange="loadAllCatalog()">
+                        <option value="">Format (Paperback, ebook etc): All</option>
+                        <option value="Paperback">Paperback</option>
+                        <option value="Hardcover">Hardcover</option>
+                        <option value="eBook">eBook</option>
+                    </select>
+
+                    <select class="filter-select" id="priceSelect" onchange="loadAllCatalog()">
+                        <option value="">Price Range: All</option>
+                        <option value="under200">Under ₹200</option>
+                        <option value="200to400">₹200 - ₹400</option>
+                        <option value="above400">Above ₹400</option>
+                    </select>
+
+                    <select class="filter-select" id="sortSelect" onchange="loadAllCatalog()">
+                        <option value="relevance">Sort by: Relevance</option>
+                        <option value="priceLow">Price: Low to High</option>
+                        <option value="priceHigh">Price: High to Low</option>
+                        <option value="rating">Top Rated</option>
+                    </select>
+                </div>
+
+                <!-- Section 1: Recommended for You (Slide 6 Wireframe) -->
+                <div class="section-header">Recommended for You</div>
+                <div class="section-grid" id="gridRecommended"></div>
+
+                <!-- Section 2: Bestsellers this Month (Slide 6 Wireframe) -->
+                <div class="section-header">Bestsellers this Month</div>
+                <div class="section-grid" id="gridBestsellers"></div>
+
+                <!-- Section 3: New Launches (Slide 6 Wireframe) -->
+                <div class="section-header">New Launches</div>
+                <div class="section-grid" id="gridNewLaunches"></div>
+            </div>
+
+            <!-- ========================================================================= -->
+            <!-- VIEW: SHOPPING BASKET & RECOMMENDATIONS (Slide 7) -->
+            <!-- ========================================================================= -->
+            <div id="view-cart" style="display:none;">
+                <h2 style="font-size:1.3rem; font-weight:800; margin-bottom:1.25rem;">Shopping Cart (Slide 7)</h2>
+                <div class="cart-grid-layout">
+                    <div class="dark-box" id="cartItemsList">
+                        <p style="color:var(--text-muted);">Your basket is currently empty.</p>
+                    </div>
+
+                    <div class="dark-box" style="height:fit-content;">
+                        <h3 style="font-size:1.05rem; font-weight:800; margin-bottom:1rem;">Cart Summary</h3>
+                        <div style="display:flex; justify-content:space-between; margin-bottom:0.5rem; font-size:0.85rem;">
+                            <span style="color:var(--text-muted);">Total MRP:</span>
+                            <strong id="cartSubtotalText">₹0.00</strong>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; margin-bottom:0.5rem; font-size:0.85rem;">
+                            <span style="color:var(--text-muted);">Estimated Tax (8%):</span>
+                            <strong id="cartTaxText">₹0.00</strong>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; border-top:1px solid var(--border-color); padding-top:0.75rem; margin-top:0.75rem; font-size:1.15rem; font-weight:800;">
+                            <span>Total Amount:</span>
+                            <span id="cartTotalText" style="color:#60a5fa;">₹0.00</span>
+                        </div>
+
+                        <button class="btn btn-primary" style="width:100%; margin-top:1.25rem; padding:0.65rem;" onclick="switchView('payment')">
+                            Proceed to Checkout (Slide 8) →
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Slide 7 Key Requirement: Recommends items based on Order History -->
+                <div style="margin-top:2.5rem;">
+                    <div class="section-header">✨ Recommends items based on Order History (Slide 7)</div>
+                    <div class="section-grid" id="gridCartRecs"></div>
+                </div>
+            </div>
+
+            <!-- ========================================================================= -->
+            <!-- VIEW: PAYMENT & ADDRESS SCREEN (Slide 8 & 9) -->
+            <!-- ========================================================================= -->
+            <div id="view-payment" style="display:none;">
+                <h2 style="font-size:1.3rem; font-weight:800; margin-bottom:1.25rem;">Payment & Purchase (Slide 8 & 9)</h2>
+                <div class="checkout-grid">
+                    <div>
+                        <!-- Address (Slide 8) -->
+                        <div class="dark-box" style="margin-bottom:1.25rem;">
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
+                                <h3 style="font-size:1rem; font-weight:800;">Select Delivery Address (Slide 8)</h3>
+                                <button class="btn btn-outline" style="padding:0.25rem 0.5rem; font-size:0.75rem;" onclick="openAddressModal()">+ Add Address</button>
+                            </div>
+                            <div id="addressRadiosList">Loading addresses...</div>
+                        </div>
+
+                        <!-- Payment Methods (Slide 9) -->
+                        <div class="dark-box">
+                            <h3 style="font-size:1rem; font-weight:800; margin-bottom:0.75rem;">Payment Screen: Choose Method (Slide 9)</h3>
+                            <div id="paymentMethodsList">Loading payment options...</div>
+                        </div>
+                    </div>
+
+                    <!-- Gift Points & Final Pay (Slide 8) -->
+                    <div class="dark-box" style="height:fit-content;">
+                        <h3 style="font-size:1rem; font-weight:800; margin-bottom:0.5rem;">Redeem Gift Points (Slide 8)</h3>
+                        <p style="font-size:0.75rem; color:var(--text-muted); margin-bottom:0.75rem;">
+                            100 points = ₹100.00 cash equivalent discount.
+                        </p>
+
+                        <div style="display:flex; gap:0.5rem; margin-bottom:0.75rem;">
+                            <input type="number" id="redeemPointsInput" placeholder="Points" min="0" value="0" class="form-input">
+                            <button class="btn btn-outline" onclick="applyPointsDiscount()">Apply</button>
+                        </div>
+                        <div id="pointsDiscountSummary" style="font-size:0.8rem; color:#34d399; font-weight:700; margin-bottom:0.75rem;"></div>
+
+                        <div style="border-top:1px solid var(--border-color); padding-top:0.75rem;">
+                            <div style="display:flex; justify-content:space-between; margin-bottom:0.35rem; font-size:0.85rem;">
+                                <span style="color:var(--text-muted);">Subtotal + Tax:</span>
+                                <span id="checkoutRawSubtotal">₹0.00</span>
+                            </div>
+                            <div style="display:flex; justify-content:space-between; margin-bottom:0.35rem; font-size:0.85rem; color:#34d399;">
+                                <span>Points Discount:</span>
+                                <span id="checkoutPointsDiscount">-₹0.00</span>
+                            </div>
+                            <div style="display:flex; justify-content:space-between; font-size:1.15rem; font-weight:800; border-top:1px solid var(--border-color); padding-top:0.5rem; margin-top:0.5rem;">
+                                <span>Final Amount:</span>
+                                <span id="checkoutFinalAmount" style="color:#60a5fa;">₹0.00</span>
+                            </div>
+                        </div>
+
+                        <button class="btn btn-success" style="width:100%; margin-top:1.25rem; padding:0.75rem; font-size:0.95rem;" onclick="processPaymentCheckout()">
+                            Complete Payment (Slide 9 & 10) ✓
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ========================================================================= -->
+            <!-- VIEW: CONFIRMATION (Slide 10) -->
+            <!-- ========================================================================= -->
+            <div id="view-confirmation" style="display:none;">
+                <div class="dark-box" style="max-width:560px; margin:2rem auto; text-align:center; padding:2.5rem 2rem;">
+                    <div style="width:54px; height:54px; background:rgba(16,185,129,0.2); color:#34d399; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:1.8rem; margin:0 auto 1rem;">✓</div>
+                    <h2 style="font-size:1.4rem; font-weight:800; margin-bottom:0.35rem;">Confirmation on Purchase (Slide 10)</h2>
+                    <p id="confirmMessageText" style="color:var(--text-muted); font-size:0.85rem; margin-bottom:1.5rem;">Your purchase has been completed successfully.</p>
+
+                    <div style="background:#111215; border:1px solid var(--border-color); border-radius:6px; padding:1rem; text-align:left; font-size:0.85rem; margin-bottom:1.5rem;">
+                        <div style="display:flex; justify-content:space-between; margin-bottom:0.4rem;">
+                            <span style="color:var(--text-muted);">Order Number:</span>
+                            <strong id="confirmOrderNumber">-</strong>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; margin-bottom:0.4rem;">
+                            <span style="color:var(--text-muted);">Amount Paid:</span>
+                            <strong id="confirmAmountPaid">-</strong>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; margin-bottom:0.4rem;">
+                            <span style="color:var(--text-muted);">Tentative Delivery:</span>
+                            <strong id="confirmDeliveryDate" style="color:#fbbf24;">-</strong>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; border-top:1px dashed var(--border-color); padding-top:0.4rem; margin-top:0.4rem; color:var(--text-dim); font-size:0.78rem;">
+                            <span>Cancellation Window:</span>
+                            <span>Eligible for 48-Hour Cancellation</span>
+                        </div>
+                    </div>
+
+                    <div style="display:flex; gap:0.75rem; justify-content:center;">
+                        <button class="btn btn-primary" onclick="switchView('catalogue')">Continue Shopping</button>
+                        <button class="btn btn-outline" onclick="switchView('history')">View in My Orders</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ========================================================================= -->
+            <!-- VIEW: ORDER HISTORY & BUY IN AGAIN & 48H CANCEL (Slide 3 & 6) -->
+            <!-- ========================================================================= -->
+            <div id="view-history" style="display:none;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.25rem;">
+                    <div>
+                        <h2 style="font-size:1.3rem; font-weight:800;">My Orders (Slide 3 & 6)</h2>
+                        <p style="color:var(--text-muted); font-size:0.8rem;">Browse order history, use <strong>Buy In Again</strong>, or <strong>Cancel Order Within 48 hrs</strong>.</p>
+                    </div>
+                    <button class="btn btn-outline" onclick="loadOrderHistory()">↻ Refresh</button>
+                </div>
+                <div id="orderHistoryList">Loading orders...</div>
+            </div>
+
+            <!-- Wishlist Placeholder -->
+            <div id="view-wishlist" style="display:none;">
+                <h2 style="font-size:1.3rem; font-weight:800; margin-bottom:1rem;">My Wishlist</h2>
+                <div class="dark-box"><p style="color:var(--text-muted);">Your wishlist is currently empty. Click the heart or details on books to save for later.</p></div>
+            </div>
+
+            <!-- Writers Placeholder -->
+            <div id="view-writers" style="display:none;">
+                <h2 style="font-size:1.3rem; font-weight:800; margin-bottom:1rem;">Featured Writers</h2>
+                <div class="dark-box"><p style="color:var(--text-muted);">Explore works by top authors: Arjun Patel, Raj Patel, James Wright, James Adams, Martin Kleppmann, Sam Newman.</p></div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Login / Register Modal -->
+    <div id="authModal" class="modal-overlay">
+        <div class="modal-dialog" style="max-width:400px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.25rem;">
+                <h3 style="font-size:1.15rem; font-weight:800;" id="authModalTitle">Sign In to Book Worm</h3>
+                <button class="btn btn-outline" style="padding:0.2rem 0.45rem;" onclick="closeAuthModal()">✕</button>
+            </div>
+
+            <div class="form-group" id="fullNameGroup" style="display:none;">
+                <label>Full Name</label>
+                <input type="text" id="regFullName" class="form-input" placeholder="e.g. John Doe">
+            </div>
+
+            <div class="form-group">
+                <label>Email Address</label>
+                <input type="email" id="authEmail" class="form-input" value="alice@example.com">
+            </div>
+
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="authPassword" class="form-input" value="SecureP@ssw0rd!">
+            </div>
+
+            <button class="btn btn-primary" style="width:100%; padding:0.65rem; margin-top:0.5rem;" onclick="submitAuthForm()" id="authSubmitBtn">
+                Sign In
+            </button>
+
+            <div style="display:flex; justify-content:space-between; font-size:0.75rem; color:var(--text-muted); margin-top:1rem;">
+                <a onclick="toggleAuthMode()" id="authToggleLink" style="color:#60a5fa; cursor:pointer;">Need an account? Register</a>
+                <span style="opacity:0.6;">Pre-seeded test user</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Delivery Address Modal (Slide 8) -->
+    <div id="addressModal" class="modal-overlay">
+        <div class="modal-dialog">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.25rem;">
+                <h3 style="font-size:1.15rem; font-weight:800;">Add Delivery Address</h3>
+                <button class="btn btn-outline" style="padding:0.2rem 0.45rem;" onclick="closeAddressModal()">✕</button>
+            </div>
+            <div class="form-group">
+                <label>Recipient Name</label>
+                <input type="text" id="addrRecipient" class="form-input" value="Alice Johnson">
+            </div>
+            <div class="form-group">
+                <label>Street Address</label>
+                <input type="text" id="addrStreet" class="form-input" placeholder="e.g. 100 Innovation Way, Suite 400">
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.5rem;">
+                <div class="form-group">
+                    <label>City</label>
+                    <input type="text" id="addrCity" class="form-input" value="Austin">
+                </div>
+                <div class="form-group">
+                    <label>State & Postal Code</label>
+                    <input type="text" id="addrStateZip" class="form-input" value="TX 78701">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Mobile Number</label>
+                <input type="text" id="addrPhone" class="form-input" value="+1-512-555-0144">
+            </div>
+            <button class="btn btn-primary" style="width:100%; padding:0.65rem;" onclick="saveAddress()">Save Address</button>
+        </div>
+    </div>
+
+    <!-- Product Details & Related Books Modal (Slide 6 & 7) -->
+    <div id="bookDetailModal" class="modal-overlay">
+        <div class="modal-dialog" style="max-width:580px;" id="bookModalBody"></div>
+    </div>
+
+    <script>
+        let currentUserId = 1;
+        let isAuthModeLogin = true;
+        let selectedGenre = 'All';
+        let currentCartData = null;
+        let pointsDiscountVal = 0;
+        let pointsToDeductCount = 0;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadAllCatalog();
+            loadCart();
+            loadPoints();
+            loadAddresses();
+            loadPaymentMethods();
+            loadOrderHistory();
+        });
+
+        function switchView(viewName) {
+            ['catalogue', 'cart', 'payment', 'confirmation', 'history', 'wishlist', 'writers'].forEach(v => {
+                const el = document.getElementById(`view-${v}`);
+                if (el) el.style.display = (v === viewName) ? 'block' : 'none';
+            });
+
+            ['catalogue', 'history', 'wishlist', 'writers'].forEach(nav => {
+                const link = document.getElementById(`nav-${nav}`);
+                if (link) link.classList.toggle('active', nav === viewName);
+            });
+
+            if (viewName === 'cart') loadCart();
+            if (viewName === 'payment') preparePaymentView();
+            if (viewName === 'history') loadOrderHistory();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function notify(msg, isSuccess = true) {
+            const el = document.getElementById('liveAlert');
+            el.className = `alert-banner ${isSuccess ? 'alert-success' : 'alert-error'}`;
+            el.innerHTML = msg;
+            el.style.display = 'block';
+            setTimeout(() => el.style.display = 'none', 4500);
+        }
+
+        function filterByGenre(genre, btn) {
+            selectedGenre = genre;
+            document.querySelectorAll('.genre-item').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            loadAllCatalog();
+        }
+
+        // Auth Modal Controls
+        function openAuthModal() { document.getElementById('authModal').style.display = 'flex'; }
+        function closeAuthModal() { document.getElementById('authModal').style.display = 'none'; }
+        function openAddressModal() { document.getElementById('addressModal').style.display = 'flex'; }
+        function closeAddressModal() { document.getElementById('addressModal').style.display = 'none'; }
+
+        function toggleAuthMode() {
+            isAuthModeLogin = !isAuthModeLogin;
+            document.getElementById('authModalTitle').innerText = isAuthModeLogin ? 'Sign In to Book Worm' : 'Create Book Worm Account';
+            document.getElementById('fullNameGroup').style.display = isAuthModeLogin ? 'none' : 'block';
+            document.getElementById('authSubmitBtn').innerText = isAuthModeLogin ? 'Sign In' : 'Register Account';
+            document.getElementById('authToggleLink').innerText = isAuthModeLogin ? 'Need an account? Register' : 'Already have an account? Sign In';
+        }
+
+        async function submitAuthForm() {
+            const email = document.getElementById('authEmail').value.trim();
+            const password = document.getElementById('authPassword').value;
+
+            if (isAuthModeLogin) {
+                const res = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    currentUserId = data.userId;
+                    document.getElementById('userNameText').innerText = data.fullName;
+                    document.getElementById('logoutBtn').style.display = 'inline-block';
+                    notify(`✓ Welcome back, ${data.fullName}!`);
+                    closeAuthModal();
+                    loadPoints();
+                    loadCart();
+                    loadOrderHistory();
+                } else {
+                    notify(data.message || 'Login failed', false);
+                }
+            } else {
+                const fullName = document.getElementById('regFullName').value.trim();
+                const res = await fetch('/api/auth/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ fullName, email, password })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    currentUserId = data.userId;
+                    document.getElementById('userNameText').innerText = data.fullName;
+                    document.getElementById('logoutBtn').style.display = 'inline-block';
+                    notify(`🎉 Account created with 500 Welcome Gift Points!`);
+                    closeAuthModal();
+                    loadPoints();
+                    loadCart();
+                } else {
+                    notify(data.message || 'Registration failed', false);
+                }
+            }
+        }
+
+        function performLogout() {
+            currentUserId = null;
+            document.getElementById('userNameText').innerText = 'Sign In';
+            document.getElementById('pointsChip').innerText = '🎁 0 Pts';
+            document.getElementById('cartCountBadge').innerText = '0';
+            document.getElementById('logoutBtn').style.display = 'none';
+            notify('You have been logged out.');
+        }
+
+        async function loadPoints() {
+            if (!currentUserId) return;
+            try {
+                const res = await fetch(`/api/gift-points/user/${currentUserId}`);
+                const data = await res.json();
+                document.getElementById('pointsChip').innerText = `🎁 ${data.availablePoints} Pts (₹${data.cashEquivalent.toFixed(2)})`;
+            } catch (e) {}
+        }
+
+        // Load Books into Curated Grids
+        async function loadAllCatalog() {
+            const keyword = document.getElementById('searchInput').value;
+            let url = '/api/books?';
+            if (keyword) url += `keyword=${encodeURIComponent(keyword)}&`;
+
+            const res = await fetch(url);
+            let books = await res.json();
+
+            // Genre filter
+            if (selectedGenre !== 'All') {
+                books = books.filter(b => b.categoryName && b.categoryName.toLowerCase().includes(selectedGenre.toLowerCase()));
+            }
+
+            // Price filter
+            const priceFilter = document.getElementById('priceSelect').value;
+            if (priceFilter === 'under200') books = books.filter(b => b.price < 200);
+            if (priceFilter === '200to400') books = books.filter(b => b.price >= 200 && b.price <= 400);
+            if (priceFilter === 'above400') books = books.filter(b => b.price > 400);
+
+            // Sort
+            const sortVal = document.getElementById('sortSelect').value;
+            if (sortVal === 'priceLow') books.sort((a,b) => a.price - b.price);
+            if (sortVal === 'priceHigh') books.sort((a,b) => b.price - a.price);
+            if (sortVal === 'rating') books.sort((a,b) => b.rating - a.rating);
+
+            // Populate Section 1: Recommended
+            const recGrid = document.getElementById('gridRecommended');
+            recGrid.innerHTML = books.slice(0, 3).map(b => renderHCard(b)).join('') || '<p style="color:var(--text-dim); font-size:0.8rem;">No books match criteria.</p>';
+
+            // Populate Section 2: Bestsellers
+            const bestGrid = document.getElementById('gridBestsellers');
+            bestGrid.innerHTML = books.slice(3, 6).map(b => renderHCard(b)).join('') || books.slice(0, 3).map(b => renderHCard(b)).join('');
+
+            // Populate Section 3: New Launches
+            const newGrid = document.getElementById('gridNewLaunches');
+            newGrid.innerHTML = books.slice(6, 9).map(b => renderHCard(b)).join('') || books.slice(1, 4).map(b => renderHCard(b)).join('');
+
+            // Cart recommendations
+            const cartRecGrid = document.getElementById('gridCartRecs');
+            if (cartRecGrid) {
+                cartRecGrid.innerHTML = books.slice(0, 3).map(b => renderHCard(b)).join('');
+            }
+        }
+
+        function renderHCard(b) {
+            const coverBg = b.coverImageUrl && b.coverImageUrl.startsWith('linear') ? b.coverImageUrl : 'linear-gradient(135deg, #1e293b, #0f172a)';
+            return `
+                <div class="book-h-card">
+                    <div class="book-mockup-cover" style="background:${coverBg};">
+                        <div class="mockup-title">${b.title}</div>
+                        <div class="mockup-author">${b.author}</div>
+                    </div>
+                    <div class="book-info-col">
+                        <div>
+                            <div class="book-h-title">${b.title}</div>
+                            <div class="book-h-author">by ${b.author}</div>
+                            <div class="book-format-tag">Paperback • ⭐ ${b.rating ? b.rating.toFixed(1) : '4.8'}</div>
+                            <div class="book-genre-tags">${b.categoryName || 'General'}</div>
+                        </div>
+                        <div>
+                            <div class="book-price-row">
+                                <span class="book-price">₹${b.price.toFixed(0)}</span>
+                                <span class="delivery-eta-text">Delivery by Mon, 21 Jul</span>
+                            </div>
+                            <div class="card-actions-btn">
+                                <button class="btn-card-small" onclick="addToBasket(${b.id})">+ Basket</button>
+                                <button class="btn-card-small" onclick="openBookModal(${b.id})">Details</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        async function openBookModal(bookId) {
+            const res = await fetch(`/api/books/${bookId}`);
+            const book = await res.json();
+
+            const relRes = await fetch(`/api/books/${bookId}/related`);
+            const related = await relRes.json();
+
+            let relatedHtml = related.slice(0, 2).map(r => `
+                <div style="display:flex; justify-content:space-between; align-items:center; background:#111215; border:1px solid var(--border-color); padding:0.5rem 0.75rem; border-radius:6px; margin-bottom:0.4rem;">
+                    <div><strong>${r.title}</strong> <span style="color:#60a5fa;">₹${r.price.toFixed(0)}</span></div>
+                    <button class="btn-card-small" onclick="addToBasket(${r.id}); closeBookModal();">+ Basket</button>
+                </div>
+            `).join('');
+
+            document.getElementById('bookModalBody').innerHTML = `
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:1rem;">
+                    <div>
+                        <span style="font-size:0.75rem; color:#60a5fa; font-weight:700;">${book.category ? book.category.name : ''} • ${book.brand ? book.brand.name : ''}</span>
+                        <h2 style="font-size:1.25rem; font-weight:800; color:white; margin-top:0.25rem;">${book.title}</h2>
+                        <div style="font-size:0.8rem; color:var(--text-muted);">by ${book.author} | ISBN: ${book.isbn || 'N/A'}</div>
+                    </div>
+                    <button class="btn btn-outline" style="padding:0.2rem 0.45rem;" onclick="closeBookModal()">✕</button>
+                </div>
+
+                <div style="background:#111215; border:1px solid #fbbf24; color:#fbbf24; font-size:0.8rem; font-weight:700; padding:0.4rem 0.75rem; border-radius:6px; margin-bottom:1rem;">
+                    🚚 Tentative Delivery Date: ${book.tentativeDeliveryDate} (${book.deliveryDaysEstimate} days)
+                </div>
+
+                <p style="font-size:0.85rem; line-height:1.55; color:var(--text-muted); margin-bottom:1rem;">${book.description}</p>
+                <div style="font-size:1.35rem; font-weight:800; color:white; margin-bottom:1rem;">Price: ₹${book.price.toFixed(0)}</div>
+
+                <div style="display:flex; gap:0.5rem; margin-bottom:1.25rem;">
+                    <button class="btn btn-primary" style="flex:1;" onclick="addToBasket(${book.id}); closeBookModal();">+ Add to Basket</button>
+                    <button class="btn btn-outline" onclick="closeBookModal()">Close</button>
+                </div>
+
+                <hr style="border:none; border-top:1px solid var(--border-color); margin:1rem 0;" />
+                <h4 style="font-size:0.85rem; font-weight:700; margin-bottom:0.5rem;">Related Books in this Category:</h4>
+                <div>${relatedHtml || '<p style="color:var(--text-dim); font-size:0.8rem;">No related books.</p>'}</div>
+            `;
+            document.getElementById('bookDetailModal').style.display = 'flex';
+        }
+
+        function closeBookModal() { document.getElementById('bookDetailModal').style.display = 'none'; }
+
+        async function addToBasket(bookId, quantity = 1) {
+            if (!currentUserId) {
+                openAuthModal();
+                notify('Please sign in to add items to your basket.', false);
+                return;
+            }
+
+            const res = await fetch(`/api/cart/${currentUserId}/items`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ bookId, quantity })
+            });
+            const cart = await res.json();
+            currentCartData = cart;
+            document.getElementById('cartCountBadge').innerText = cart.totalItems;
+            notify('✓ Book added to your basket!');
+        }
+
+        async function loadCart() {
+            if (!currentUserId) return;
+            const res = await fetch(`/api/cart/${currentUserId}`);
+            const cart = await res.json();
+            currentCartData = cart;
+            document.getElementById('cartCountBadge').innerText = cart.totalItems;
+
+            const container = document.getElementById('cartItemsList');
+            if (!cart.items || cart.items.length === 0) {
+                container.innerHTML = '<p style="color:var(--text-muted);">Your shopping basket is empty. Browse the catalogue to add books.</p>';
+                document.getElementById('cartSubtotalText').innerText = '₹0.00';
+                document.getElementById('cartTaxText').innerText = '₹0.00';
+                document.getElementById('cartTotalText').innerText = '₹0.00';
+                return;
+            }
+
+            container.innerHTML = cart.items.map(item => `
+                <div class="cart-row">
+                    <div>
+                        <strong style="font-size:0.95rem; color:white;">${item.bookTitle}</strong>
+                        <div style="font-size:0.78rem; color:var(--text-muted);">by ${item.bookAuthor} • 🚚 Est: ${item.tentativeDeliveryDate}</div>
+                        <div style="font-size:0.85rem; color:#60a5fa; font-weight:700; margin-top:0.2rem;">₹${item.unitPrice.toFixed(0)}</div>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:0.85rem;">
+                        <div style="display:flex; align-items:center; gap:0.4rem;">
+                            <button class="btn btn-outline" style="padding:0.15rem 0.45rem;" onclick="updateCartQty(${item.id}, ${item.quantity - 1})">-</button>
+                            <span style="font-weight:700; font-size:0.85rem; width:18px; text-align:center;">${item.quantity}</span>
+                            <button class="btn btn-outline" style="padding:0.15rem 0.45rem;" onclick="updateCartQty(${item.id}, ${item.quantity + 1})">+</button>
+                        </div>
+                        <strong style="font-size:1rem; color:white; min-width:60px; text-align:right;">₹${item.totalPrice.toFixed(0)}</strong>
+                        <button class="btn btn-outline" style="padding:0.2rem 0.45rem; color:#f87171;" onclick="deleteCartItem(${item.id})">✕</button>
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('cartSubtotalText').innerText = `₹${cart.subtotal.toFixed(2)}`;
+            document.getElementById('cartTaxText').innerText = `₹${cart.tax.toFixed(2)}`;
+            document.getElementById('cartTotalText').innerText = `₹${cart.estimatedTotal.toFixed(2)}`;
+        }
+
+        async function updateCartQty(itemId, quantity) {
+            if (quantity <= 0) { deleteCartItem(itemId); return; }
+            await fetch(`/api/cart/${currentUserId}/items/${itemId}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ quantity })
+            });
+            loadCart();
+        }
+
+        async function deleteCartItem(itemId) {
+            await fetch(`/api/cart/${currentUserId}/items/${itemId}`, { method: 'DELETE' });
+            loadCart();
+        }
+
+        async function loadAddresses() {
+            if (!currentUserId) return;
+            const res = await fetch(`/api/users/${currentUserId}/addresses`);
+            const addresses = await res.json();
+            const container = document.getElementById('addressRadiosList');
+            container.innerHTML = addresses.map((a, i) => `
+                <label class="radio-card">
+                    <input type="radio" name="addrRadio" value="${a.id}" ${i === 0 ? 'checked' : ''}>
+                    <div>
+                        <strong>${a.recipientName}</strong>
+                        <div style="font-size:0.8rem; color:var(--text-muted);">${a.streetAddress}, ${a.city}, ${a.state} ${a.postalCode} • Tel: ${a.phone}</div>
+                    </div>
+                </label>
+            `).join('');
+        }
+
+        async function saveAddress() {
+            const recipientName = document.getElementById('addrRecipient').value;
+            const streetAddress = document.getElementById('addrStreet').value;
+            const city = document.getElementById('addrCity').value;
+            const stateZip = document.getElementById('addrStateZip').value.split(' ');
+            const phone = document.getElementById('addrPhone').value;
+
+            if (!streetAddress) { notify('Please enter street address', false); return; }
+
+            const payload = {
+                recipientName, streetAddress, city,
+                state: stateZip[0] || 'TX', postalCode: stateZip[1] || '78701',
+                country: 'USA', phone, isDefault: true
+            };
+
+            const res = await fetch(`/api/users/${currentUserId}/addresses`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            if (res.ok) {
+                notify('✓ Address added successfully!');
+                closeAddressModal();
+                loadAddresses();
+            }
+        }
+
+        async function loadPaymentMethods() {
+            const res = await fetch('/api/payments/methods');
+            const methods = await res.json();
+            const container = document.getElementById('paymentMethodsList');
+            container.innerHTML = methods.map((m, i) => `
+                <label class="radio-card">
+                    <input type="radio" name="payRadio" value="${m.code}" ${i === 0 ? 'checked' : ''}>
+                    <div>
+                        <strong>${m.displayName}</strong>
+                        <div style="font-size:0.75rem; color:var(--text-dim);">Instant Secure Payment Gateway</div>
+                    </div>
+                </label>
+            `).join('');
+        }
+
+        function preparePaymentView() {
+            if (!currentCartData) return;
+            const subtotalPlusTax = currentCartData.estimatedTotal;
+            const finalCharged = Math.max(0, subtotalPlusTax - pointsDiscountVal);
+            document.getElementById('checkoutRawSubtotal').innerText = `₹${subtotalPlusTax.toFixed(2)}`;
+            document.getElementById('checkoutPointsDiscount').innerText = `-₹${pointsDiscountVal.toFixed(2)}`;
+            document.getElementById('checkoutFinalAmount').innerText = `₹${finalCharged.toFixed(2)}`;
+        }
+
+        async function applyPointsDiscount() {
+            const pts = parseInt(document.getElementById('redeemPointsInput').value) || 0;
+            if (pts <= 0) {
+                pointsDiscountVal = 0;
+                pointsToDeductCount = 0;
+                document.getElementById('pointsDiscountSummary').innerText = '';
+                preparePaymentView();
+                return;
+            }
+
+            const res = await fetch('/api/gift-points/redeem', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ userId: currentUserId, pointsToRedeem: pts, orderAmount: currentCartData.estimatedTotal })
+            });
+
+            const data = await res.json();
+            if (res.ok) {
+                pointsDiscountVal = data.discountAmount;
+                pointsToDeductCount = data.pointsRedeemed;
+                document.getElementById('pointsDiscountSummary').innerText = `✓ Discount Applied: -₹${data.discountAmount.toFixed(2)} (${data.pointsRedeemed} pts)`;
+                preparePaymentView();
+            } else {
+                notify(data.message || 'Cannot redeem gift points', false);
+            }
+        }
+
+        async function processPaymentCheckout() {
+            const addrRadio = document.querySelector('input[name="addrRadio"]:checked');
+            const payRadio = document.querySelector('input[name="payRadio"]:checked');
+
+            if (!addrRadio || !payRadio) {
+                notify('Please select delivery address and payment option.', false);
+                return;
+            }
+
+            const payload = {
+                userId: currentUserId,
+                deliveryAddressId: parseInt(addrRadio.value),
+                paymentMethod: payRadio.value,
+                pointsToRedeem: pointsToDeductCount
+            };
+
+            const res = await fetch('/api/orders/checkout', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            const result = await res.json();
+            if (res.ok) {
+                document.getElementById('confirmMessageText').innerText = result.confirmationMessage;
+                document.getElementById('confirmOrderNumber').innerText = result.orderNumber;
+                document.getElementById('confirmAmountPaid').innerText = `₹${result.totalCharged.toFixed(2)}`;
+                document.getElementById('confirmDeliveryDate').innerText = result.tentativeDeliveryDate;
+
+                loadPoints();
+                loadCart();
+                loadAllCatalog();
+                switchView('confirmation');
+            } else {
+                notify(result.message || 'Payment checkout failed', false);
+            }
+        }
+
+        async function loadOrderHistory() {
+            if (!currentUserId) return;
+            const res = await fetch(`/api/orders/history/user/${currentUserId}`);
+            const orders = await res.json();
+            const container = document.getElementById('orderHistoryList');
+
+            if (!orders || orders.length === 0) {
+                container.innerHTML = '<p style="color:var(--text-muted);">No orders found in your history.</p>';
+                return;
+            }
+
+            container.innerHTML = orders.map(o => `
+                <div class="dark-box" style="margin-bottom:1rem;">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <div>
+                            <strong style="font-size:1rem; color:white;">Order #${o.orderNumber}</strong>
+                            <div style="color:var(--text-muted); font-size:0.78rem;">Date: ${new Date(o.orderDate).toLocaleString()}</div>
+                        </div>
+                        <span style="padding:0.2rem 0.5rem; border-radius:4px; font-size:0.75rem; font-weight:700; background:${o.status === 'CANCELLED' ? 'rgba(239,68,68,0.2); color:#f87171;' : 'rgba(16,185,129,0.2); color:#34d399;'}">
+                            ${o.status}
+                        </span>
+                    </div>
+
+                    <div style="margin:0.65rem 0; font-size:1.1rem; font-weight:800; color:white;">
+                        Total: ₹${o.totalAmount.toFixed(2)} (${o.totalItems} Items)
+                    </div>
+
+                    <div style="display:flex; gap:0.5rem; margin-top:0.75rem;">
+                        <button class="btn btn-primary" style="padding:0.4rem 0.75rem; font-size:0.8rem;" onclick="triggerBuyInAgain(${o.id})">🔁 Buy In Again (Feature 2)</button>
+                        ${o.canCancel ? `<button class="btn btn-danger" style="padding:0.4rem 0.75rem; font-size:0.8rem;" onclick="triggerCancelOrder(${o.id})">Cancel Order Within 48 hrs (Feature 12)</button>` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function triggerBuyInAgain(orderId) {
+            const res = await fetch(`/api/orders/${orderId}/buy-again`, { method: 'POST' });
+            const cart = await res.json();
+            currentCartData = cart;
+            document.getElementById('cartCountBadge').innerText = cart.totalItems;
+            notify('✓ Previous order items re-added to your basket!');
+            switchView('cart');
+        }
+
+        async function triggerCancelOrder(orderId) {
+            if (!confirm('Are you sure you want to cancel this order within the 48-hour policy window?')) return;
+            const res = await fetch(`/api/orders/${orderId}/cancel`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ reason: "Customer requested cancellation within 48-hour policy" })
+            });
+            const data = await res.json();
+            if (res.ok) {
+                notify('✓ Order successfully cancelled. Refund initiated.');
+                loadOrderHistory();
+            } else {
+                notify(data.message || 'Cannot cancel order', false);
+            }
+        }
+
+        function debounce(func, wait) {
+            let timeout;
+            return function(...args) {
+                clearTimeout(timeout);
+                timeout = setTimeout(() => func.apply(this, args), wait);
+            };
+        }
+    </script>
+</body>
+</html>

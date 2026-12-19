@@ -1,0 +1,24 @@
+﻿# Build output
+target/
+
+# Secrets and local config
+.env
+*.env
+*.pem
+*.key
+
+# IDE / local tooling
+.idea/
+.vscode/
+*.iml
+.bob/
+
+# Course material
+*.pptx
+
+# Logs
+*.log
+
+# OS
+Thumbs.db
+.DS_Store
