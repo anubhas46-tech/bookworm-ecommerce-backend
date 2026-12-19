@@ -21,7 +21,10 @@ spec:
             - name: POSTGRESQL_USER
               value: "postgres"
             - name: POSTGRESQL_PASSWORD
-              value: "postgrespassword"
+              valueFrom:
+                secretKeyRef:
+                  name: bookstore-db-secret
+                  key: password
             - name: POSTGRESQL_DATABASE
               value: "ecommerce_bookstore"
           ports:

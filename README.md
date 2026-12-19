@@ -16,6 +16,39 @@ The application is built using **Spring Boot 3.3.4** and **Java 21**, implementi
 
 ---
 
+## 🤖 How This Was Built with IBM Bob
+
+This backend was designed and implemented with **IBM Bob**, an agentic coding assistant, working in three modes:
+
+| Step | Bob mode | What was done | Result in this repo |
+| :--- | :--- | :--- | :--- |
+| 1 | **Plan** | Turned the capstone requirements (12 customer journeys) into a step-by-step plan | [`ecommerce-capstone-plan.md`](ecommerce-capstone-plan.md), [`docs/data-model-design.md`](docs/data-model-design.md) |
+| 2 | **Agent** | Generated the layered Spring Boot code, security config, tests and deployment files | `src/main/java` (controller / service / repository / entity / dto / exception), `src/test`, `Dockerfile`, `k8s/` |
+| 3 | **Agent** | Wrote the OpenAPI contract and test scenarios, then verified the API end to end | [`openapi/ecommerce-api.yaml`](openapi/ecommerce-api.yaml), [`docs/test-scenarios-and-api-testcases.md`](docs/test-scenarios-and-api-testcases.md) |
+
+Project rules given to Bob were applied throughout: localhost-only binding, BCrypt password hashing, no stack traces in error responses, no hardcoded secrets (database credentials come from environment variables) and a non-root container image.
+
+---
+
+## 🏗️ Architecture
+
+```
+Client (Book Worm web page or Swagger UI)
+        │  REST / JSON
+        ▼
+Controller  →  Service  →  Repository  →  Database (H2 dev / PostgreSQL)
+(validation)   (business     (Spring Data
+                rules)        JPA)
+```
+
+- **Controllers** expose the `/api/...` endpoints and are documented with OpenAPI annotations.
+- **Services** hold the business rules, for example the 48-hour cancellation rule and gift-point redemption.
+- **DTOs** keep API contracts separate from JPA entities.
+- **`GlobalExceptionHandler`** turns errors into clean JSON responses.
+- **Book Worm**, the web storefront in `src/main/resources/static/index.html`, is served at `http://127.0.0.1:8080/` and calls the same API.
+
+---
+
 ## 🗺️ Slide 3: Customer Journeys & API Endpoints
 
 | Journey # | Step / Feature | REST API Endpoint | HTTP Method | Description |
@@ -64,6 +97,15 @@ mvn spring-boot:run
 ```
 
 ### 2. Run with PostgreSQL (Optional)
+For Kubernetes, create the secret once before applying the manifests in `k8s/`:
+```bash
+kubectl create secret generic bookstore-db-secret --from-literal=password='<choose-a-strong-password>'
+```
+
+The database password is never stored in the repository. Set it in your shell first (use your own value):
+```powershell
+$env:DB_PASSWORD = "<choose-a-strong-password>"
+```
 ```bash
 # Start PostgreSQL container
 docker-compose up postgres-db -d
@@ -92,7 +134,7 @@ On application startup, sample categories, brands, books, and a customer account
 - **Password**: `SecureP@ssw0rd!`
 - **Initial Gift Points**: `500 points` ($5.00 cash equivalent)
 - **Pre-seeded Address**: `100 Innovation Way, Suite 400, Austin, TX`
-- **Pre-seeded Order**: `ORD-SAMPLE-001` (placed 24 hours ago, eligible for testing the 48-hour cancellation policy)
+- **Pre-seeded Order**: `ORD-BW-2026-001` (placed 24 hours ago, eligible for testing the 48-hour cancellation policy)
 
 ---
 
@@ -116,28 +158,3 @@ The test suite covers:
 - **Password Security**: BCrypt password hashing (`BCryptPasswordEncoder`).
 - **Containerization**: Non-root user execution (`USER 1001`) with Red Hat UBI runtime image.
 
----
-
-## 📋 Capstone Submission Steps (Slide 12)
-
-1. **Git Initialization & Branching**:
-   ```bash
-   git init
-   git checkout -b feature/api-implementation
-   git add .
-   git commit -m "Implement Spring Boot API for e-commerce bookstore with OpenAPI spec"
-   ```
-2. **Push to Personal GitHub**:
-   ```bash
-   git remote add origin <your-github-repo-url>
-   git push -u origin feature/api-implementation
-   ```
-3. **Pull Request**:
-   - Create a Pull Request with API documentation and provide access to your Manager.
-4. **Video Recording**:
-   - Record a 3-5 minute video demonstrating:
-     - Architecture & OpenAPI spec overview
-     - Login & catalogue browsing with tentative delivery dates
-     - Cart addition & Gift points redemption during checkout
-     - Order history, **Buy In Again** feature, and **48-Hour Order Cancellation** test
-     - Submitting the PR for manager review

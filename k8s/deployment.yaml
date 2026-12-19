@@ -31,7 +31,10 @@ spec:
             - name: DB_USER
               value: "postgres"
             - name: DB_PASSWORD
-              value: "postgrespassword"
+              valueFrom:
+                secretKeyRef:
+                  name: bookstore-db-secret
+                  key: password
             - name: SPRING_PROFILES_ACTIVE
               value: "postgres"
           ports:

@@ -7,7 +7,7 @@ services:
     environment:
       POSTGRES_DB: ecommerce_bookstore
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgrespassword
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in your shell or a local .env file}
     ports:
       - "127.0.0.1:5432:5432"
     volumes:
@@ -28,7 +28,7 @@ services:
       DB_PORT: 5432
       DB_NAME: ecommerce_bookstore
       DB_USER: postgres
-      DB_PASSWORD: postgrespassword
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in your shell or a local .env file}
       SPRING_PROFILES_ACTIVE: postgres
     ports:
       - "127.0.0.1:8080:8080"

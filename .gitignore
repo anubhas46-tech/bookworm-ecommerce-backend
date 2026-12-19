@@ -22,3 +22,8 @@ target/
 # OS
 Thumbs.db
 .DS_Store
+
+# Video scripts (kept locally)
+docs/video-*
+docs/tts-script.md
+docs/swagger-demo-steps.md
