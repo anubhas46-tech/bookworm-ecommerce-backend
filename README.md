@@ -84,7 +84,7 @@ curl -X POST http://127.0.0.1:8080/api/orders/1/cancel \
   -d '{"reason":"Changed my mind"}'
 ```
 
-Business rules: orders can be cancelled only within 48 hours and only while not shipped or delivered; 100 gift points equal $1.00; a new account receives 500 welcome points. Errors are returned as clean JSON without stack traces.
+Business rules: orders can be cancelled only within 48 hours and only while not shipped or delivered, which restores stock and returns any redeemed gift points; 100 gift points equal $1.00; a new account receives 500 welcome points. Errors are returned as clean JSON without stack traces.
 
 ---
 
@@ -219,7 +219,7 @@ mvn test
 ```
 
 The test suite covers:
-- **`OrderServiceTest`**: Validates 48-hour order cancellation rule (within 48h vs past 48h) and Buy In Again functionality.
+- **`OrderServiceTest`**: Validates the 48-hour order cancellation rule (within 48h vs past 48h), gift-point refund on cancellation, and Buy In Again functionality.
 - **`PaymentAndRewardsServiceTest`**: Validates payment options and gift points redemption discount calculation.
 - **`EcommerceFullFlowIntegrationTest`**: End-to-end `@SpringBootTest` and `MockMvc` tests verifying all 12 journeys.
 

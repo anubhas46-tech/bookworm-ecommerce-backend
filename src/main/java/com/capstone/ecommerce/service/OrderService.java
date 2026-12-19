@@ -223,6 +223,10 @@ public class OrderService {
             book.setStockQuantity(book.getStockQuantity() + item.getQuantity());
         }
 
+        // Give back any gift points that were redeemed on this order
+        int pointsToRefund = paymentAndRewardsService.pointsForDiscount(order.getPointsDiscount());
+        paymentAndRewardsService.refundGiftPoints(order.getUser().getId(), pointsToRefund);
+
         return new OrderCancellationResponse(
                 order.getId(),
                 order.getOrderNumber(),

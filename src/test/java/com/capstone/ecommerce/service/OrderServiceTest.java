@@ -116,6 +116,19 @@ class OrderServiceTest {
     }
 
     @Test
+    @DisplayName("Journey 12: Cancelling an order refunds the gift points redeemed at checkout")
+    void testCancelOrderRefundsRedeemedGiftPoints() {
+        recentOrder.setPointsDiscount(BigDecimal.valueOf(2.00)); // 200 points redeemed at 100 pts = $1.00
+        when(orderRepository.findById(1L)).thenReturn(Optional.of(recentOrder));
+        when(orderItemRepository.findByOrderId(1L)).thenReturn(List.of(new OrderItem(recentOrder, testBook, 1, testBook.getPrice())));
+        when(paymentAndRewardsService.pointsForDiscount(BigDecimal.valueOf(2.00))).thenReturn(200);
+
+        orderService.cancelOrder(1L, new CancelOrderRequest("Changed mind"));
+
+        verify(paymentAndRewardsService).refundGiftPoints(1L, 200);
+    }
+
+    @Test
     @DisplayName("Journey 12: Order cancellation fails with BusinessException when after 48-hour window")
     void testCancelOrderAfter48HoursThrowsException() {
         when(orderRepository.findById(2L)).thenReturn(Optional.of(oldOrder));

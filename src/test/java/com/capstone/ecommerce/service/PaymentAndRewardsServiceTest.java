@@ -58,6 +58,20 @@ class PaymentAndRewardsServiceTest {
     }
 
     @Test
+    @DisplayName("Journey 12: Refunded gift points are added back to the balance and converted from cash at 100 points per dollar")
+    void testRefundGiftPointsRestoresBalance() {
+        when(giftPointRepository.findByUserId(1L)).thenReturn(Optional.of(giftPointAccount));
+
+        assertEquals(200, paymentAndRewardsService.pointsForDiscount(BigDecimal.valueOf(2.00)));
+        assertEquals(0, paymentAndRewardsService.pointsForDiscount(null));
+
+        paymentAndRewardsService.refundGiftPoints(1L, 200);
+
+        assertEquals(700, giftPointAccount.getAvailablePoints()); // 500 + 200 refunded
+        verify(giftPointRepository).save(giftPointAccount);
+    }
+
+    @Test
     @DisplayName("Journey 10: Gift points redemption calculates correct discount amount")
     void testCalculatePointsRedemptionSuccess() {
         when(giftPointRepository.findByUserId(1L)).thenReturn(Optional.of(giftPointAccount));

@@ -116,6 +116,25 @@ public class PaymentAndRewardsService {
         giftPointRepository.save(account);
     }
 
+    /** Returns redeemed points to the balance (e.g. on cancellation). Not counted as newly earned. */
+    @Transactional
+    public void refundGiftPoints(Long userId, int pointsToRefund) {
+        if (pointsToRefund <= 0) return;
+
+        GiftPointAccount account = giftPointRepository.findByUserId(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("Gift points account not found for user: " + userId));
+
+        account.setAvailablePoints(account.getAvailablePoints() + pointsToRefund);
+        account.setUpdatedAt(LocalDateTime.now());
+        giftPointRepository.save(account);
+    }
+
+    /** Converts a cash discount back into the number of points that paid for it. */
+    public int pointsForDiscount(BigDecimal discountAmount) {
+        if (discountAmount == null) return 0;
+        return discountAmount.multiply(BigDecimal.valueOf(POINTS_PER_DOLLAR)).intValue();
+    }
+
     @Transactional
     public PaymentTransaction processPayment(Order order, String paymentMethod, BigDecimal amount) {
         String transactionRef = "TXN-" + System.currentTimeMillis() + "-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
