@@ -17,12 +17,12 @@ The application is built using **Spring Boot 3.3.4** and **Java 21**, implementi
 ---
 ## ⚡ Quick Start
 
-Requirements: **JDK 21** and **Maven 3.9+**. No database setup is needed; the default profile uses an in-memory H2 database with seed data.
+Requirements: **JDK 21**. Maven is not required: the included Maven wrapper (`mvnw`) downloads it on first run. No database setup is needed; the default profile uses an in-memory H2 database with seed data.
 
 ```bash
 git clone https://github.com/anubhas46-tech/bookworm-ecommerce-backend.git
 cd bookworm-ecommerce-backend
-mvn spring-boot:run
+./mvnw spring-boot:run        # Windows: .\mvnw.cmd spring-boot:run  (or run.bat)
 ```
 
 When the log shows `Started EcommerceApplication`, open:
@@ -32,6 +32,8 @@ When the log shows `Started EcommerceApplication`, open:
 | **Book Worm web storefront** | http://127.0.0.1:8080/ |
 | **Swagger UI (interactive API docs)** | http://127.0.0.1:8080/swagger-ui.html |
 | **OpenAPI JSON** | http://127.0.0.1:8080/v3/api-docs |
+
+The application runs locally on your machine (it binds to 127.0.0.1 only and is not hosted online), so these links work once the app is started.
 
 Sign in with the seeded customer `alice@example.com` / `SecureP@ssw0rd!`.
 
