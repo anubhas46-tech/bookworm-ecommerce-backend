@@ -15,6 +15,80 @@ The application is built using **Spring Boot 3.3.4** and **Java 21**, implementi
 3. **Payment, Gift Points Redemption, Order History & 48-Hour Order Cancellation**
 
 ---
+## ⚡ Quick Start
+
+Requirements: **JDK 21** and **Maven 3.9+**. No database setup is needed; the default profile uses an in-memory H2 database with seed data.
+
+```bash
+git clone https://github.com/anubhas46-tech/bookworm-ecommerce-backend.git
+cd bookworm-ecommerce-backend
+mvn spring-boot:run
+```
+
+When the log shows `Started EcommerceApplication`, open:
+
+| What | URL |
+| :--- | :--- |
+| **Book Worm web storefront** | http://127.0.0.1:8080/ |
+| **Swagger UI (interactive API docs)** | http://127.0.0.1:8080/swagger-ui.html |
+| **OpenAPI JSON** | http://127.0.0.1:8080/v3/api-docs |
+
+Sign in with the seeded customer `alice@example.com` / `SecureP@ssw0rd!`.
+
+---
+
+## 📁 Project Structure
+
+```
+src/main/java/com/capstone/ecommerce/
+├── controller/   REST endpoints (Auth, Catalogue, Cart, Address, Payment, Orders, Recommendations)
+├── service/      Business rules (48-hour cancellation, gift points, tax, recommendations)
+├── repository/   Spring Data JPA repositories
+├── entity/       JPA entities (User, Book, Cart, Order, ...)
+├── dto/          Request/response contracts
+├── exception/    Custom exceptions and GlobalExceptionHandler
+└── config/       Security, OpenAPI and seed-data configuration
+src/main/resources/static/index.html   Book Worm web storefront
+src/test/java/                         Unit and integration tests
+openapi/ecommerce-api.yaml             OpenAPI 3.0 contract
+k8s/, Dockerfile, docker-compose.yml   Deployment files
+docs/                                  Data model design and test scenarios
+```
+
+---
+
+## 🔌 Example API Calls
+
+```bash
+# 1. Log in (returns userId, token and gift-point balance)
+curl -X POST http://127.0.0.1:8080/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"alice@example.com","password":"SecureP@ssw0rd!"}'
+
+# 2. Browse the catalogue
+curl http://127.0.0.1:8080/api/books
+
+# 3. Add a book to the basket (returns subtotal, 8% tax and total)
+curl -X POST http://127.0.0.1:8080/api/cart/1/items \
+  -H "Content-Type: application/json" \
+  -d '{"bookId":1,"quantity":1}'
+
+# 4. Check out (returns the order number and the cancellation deadline)
+curl -X POST http://127.0.0.1:8080/api/orders/checkout \
+  -H "Content-Type: application/json" \
+  -d '{"userId":1,"deliveryAddressId":1,"paymentMethod":"CREDIT_CARD","pointsToRedeem":100}'
+
+# 5. Cancel an order within 48 hours
+curl -X POST http://127.0.0.1:8080/api/orders/1/cancel \
+  -H "Content-Type: application/json" \
+  -d '{"reason":"Changed my mind"}'
+```
+
+Business rules: orders can be cancelled only within 48 hours and only while not shipped or delivered; 100 gift points equal $1.00; a new account receives 500 welcome points. Errors are returned as clean JSON without stack traces.
+
+---
+
+
 
 ## 🤖 How This Was Built with IBM Bob
 
